@@ -61,6 +61,8 @@ public:
         Mat __var_idx = trainData->getVarIdx();
         Mat samples = trainData->getTrainSamples();
         int nclasses = (int)__cls_labels.total();
+        if( nclasses == 0 )
+            CV_Error( Error::StsBadArg, "The responses must be categorical, for example of type CV_32S" );
 
         int nvars = trainData->getNVars();
         int s, c1, c2, cls;
