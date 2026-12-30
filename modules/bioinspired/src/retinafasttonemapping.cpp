@@ -275,16 +275,21 @@ bool _convertCvMat2ValarrayBuffer(InputArray inputMat, std::valarray<float> &out
 // run the initilized retina filter in order to perform gray image tone mapping, after this call all retina outputs are updated
 void _runGrayToneMapping(const std::valarray<float> &grayImageInput, std::valarray<float> &grayImageOutput)
 {
-     // apply tone mapping on the multiplexed image
+    // the output buffer can hold 3 color planes, only the first one is used here, the others can contain a previous result
+    const std::slice firstPlane(0, _multiuseFilter->getNBpixels(), 1);
+
+    // apply tone mapping on the multiplexed image
     // -> photoreceptors local adaptation (large area adaptation)
     _multiuseFilter->runFilter_LPfilter(grayImageInput, grayImageOutput, 0); // compute low pass filtering modeling the horizontal cells filtering to acess local luminance
-    _multiuseFilter->setV0CompressionParameterToneMapping(1.f, grayImageOutput.max(), _meanLuminanceModulatorK*grayImageOutput.sum()/(float)_multiuseFilter->getNBpixels());
-    _multiuseFilter->runFilter_LocalAdapdation(grayImageInput, grayImageOutput, _temp2); // adapt contrast to local luminance
+    const std::valarray<float> photoreceptorsLuminance(grayImageOutput[firstPlane]);
+    _multiuseFilter->setV0CompressionParameterToneMapping(1.f, photoreceptorsLuminance.max(), _meanLuminanceModulatorK*photoreceptorsLuminance.sum()/(float)_multiuseFilter->getNBpixels());
+    _multiuseFilter->runFilter_LocalAdapdation(grayImageInput, grayImageOutput, _temp2, false); // adapt contrast to local luminance
 
     // -> ganglion cells local adaptation (short area adaptation)
     _multiuseFilter->runFilter_LPfilter(_temp2, grayImageOutput, 1); // compute low pass filtering (high cut frequency (remove spatio-temporal noise)
-    _multiuseFilter->setV0CompressionParameterToneMapping(1.f, _temp2.max(), _meanLuminanceModulatorK*grayImageOutput.sum()/(float)_multiuseFilter->getNBpixels());
-    _multiuseFilter->runFilter_LocalAdapdation(_temp2, grayImageOutput, grayImageOutput); // adapt contrast to local luminance
+    const std::valarray<float> ganglionCellsLuminance(grayImageOutput[firstPlane]);
+    _multiuseFilter->setV0CompressionParameterToneMapping(1.f, _temp2.max(), _meanLuminanceModulatorK*ganglionCellsLuminance.sum()/(float)_multiuseFilter->getNBpixels());
+    _multiuseFilter->runFilter_LocalAdapdation(_temp2, grayImageOutput, grayImageOutput, false); // adapt contrast to local luminance
 
 }
 

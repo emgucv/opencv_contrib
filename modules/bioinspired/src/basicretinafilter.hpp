@@ -198,8 +198,9 @@ namespace bioinspired
         * @param inputFrame: the input image to be processed
         * @param localLuminance: an image which represents the local luminance of the inputFrame parameter, in general, it is its low pass spatial filtering
         * @param outputFrame: the output buffer in which the result is writed
+        * @param updateLuminanceMean: true to recompute the compression parameters from the input frame mean luminance, false to keep the ones already set, which tone mapping needs (see setV0CompressionParameterToneMapping)
         */
-        void runFilter_LocalAdapdation(const std::valarray<float> &inputFrame, const std::valarray<float> &localLuminance, std::valarray<float> &outputFrame); // run local adaptation filter on a specific output adress
+        void runFilter_LocalAdapdation(const std::valarray<float> &inputFrame, const std::valarray<float> &localLuminance, std::valarray<float> &outputFrame, const bool updateLuminanceMean=true); // run local adaptation filter on a specific output adress
 
         /**
         *  local luminance adaptation call and run (contrast enhancement property of the photoreceptors)

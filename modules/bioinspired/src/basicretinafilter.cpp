@@ -300,9 +300,9 @@ const std::valarray<float> &BasicRetinaFilter::runFilter_LocalAdapdation(const s
     return _filterOutput;
 }
 // run local adaptation filter at a specific output adress
-void BasicRetinaFilter::runFilter_LocalAdapdation(const std::valarray<float> &inputFrame, const std::valarray<float> &localLuminance, std::valarray<float> &outputFrame)
+void BasicRetinaFilter::runFilter_LocalAdapdation(const std::valarray<float> &inputFrame, const std::valarray<float> &localLuminance, std::valarray<float> &outputFrame, const bool updateLuminanceMean)
 {
-    _localLuminanceAdaptation(get_data(inputFrame), get_data(localLuminance), &outputFrame[0]);
+    _localLuminanceAdaptation(get_data(inputFrame), get_data(localLuminance), &outputFrame[0], updateLuminanceMean);
 }
 // run local adaptation filter and save result in _filterOutput with autonomous low pass filtering before adaptation
 const std::valarray<float> &BasicRetinaFilter::runFilter_LocalAdapdation_autonomous(const std::valarray<float> &inputFrame)
